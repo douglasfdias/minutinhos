@@ -630,6 +630,13 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
     .bau-hist-nome { font-weight:700; color:#FCD34D; font-size:0.8rem; }
     .bau-hist-det { font-size:0.65rem; color:rgba(200,180,140,0.5); margin-top:1px; }
     .bau-hist-status { font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:10px; flex-shrink:0; }
+    .bau-hist-dia {
+      display:flex; justify-content:space-between; align-items:baseline;
+      font-family:'Cinzel',serif; font-size:0.72rem; font-weight:700; color:#FCD34D;
+      background:rgba(180,83,9,0.14); border-radius:6px; padding:4px 8px; margin:10px 0 2px;
+    }
+    .bau-hist-dia:first-child { margin-top:0; }
+    .bau-hist-dia small { font-size:0.6rem; opacity:0.6; }
 
     .bau-empty { text-align:center; color:rgba(200,180,140,0.35); font-size:0.8rem; padding:14px 0; }
 
@@ -913,6 +920,14 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
     .vs-aprovado { background: rgba(0,255,100,0.1); color: #00FF88; }
     .vs-expirado { background: rgba(100,100,100,0.15); color: rgba(200,200,200,0.4); }
     .vs-recusado { background: rgba(255,60,60,0.15); color: rgba(255,150,150,0.7); }
+    .voucher-dia {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-family: 'Cinzel', serif; font-size: 0.72rem; font-weight: 700; color: var(--gold-light);
+      opacity: 0.85; padding: 0 2px; margin: 12px 0 6px;
+    }
+    .voucher-dia:first-child { margin-top: 0; }
+    .voucher-dia small { font-size: 0.6rem; opacity: 0.6; }
+    .voucher-sep { font-size: 0.65rem; color: rgba(200,200,200,0.45); margin: 12px 0 6px; padding: 0 2px; }
     /* Saldo */
     .voucher-saldo-txt {
       text-align: center; font-size: 0.78rem; color: rgba(0,212,255,0.75);
@@ -1147,6 +1162,14 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
     @keyframes entry-slide { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
     .entry-status-pendente { color: #E65100; font-weight: 900; }
     .entry-status-aprovado { color: #2E7D32; font-weight: 900; }
+    .diary-dia {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 900; color: #6d4c41;
+      background: rgba(141,110,99,0.13); border-radius: 5px; padding: 3px 7px; margin: 8px 0 2px;
+    }
+    .diary-dia:first-child { margin-top: 0; }
+    .diary-dia small { font-family: inherit; font-size: 0.6rem; font-weight: 700; opacity: 0.7; }
+    .entry-hora { font-size: 0.62rem; font-weight: 700; color: #8d6e63; margin-left: 6px; }
 
     /* ============ FOOTER ============ */
     .footer-menu {
@@ -4897,7 +4920,7 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
           .filter(t => t.email === emailLower)
           .sort((a, b) => new Date(b.data) - new Date(a.data))
           .slice(0, 6)
-          .map(t => ({ tipo: t.tipo, qtd: Math.floor(Number(t.quantidade)), status: t.status, det: t.detalhes || '' }));
+          .map(t => ({ tipo: t.tipo, qtd: Math.floor(Number(t.quantidade)), status: t.status, det: t.detalhes || '', data: t.data }));
 
         const d = {
           nome:      userData.nome,
@@ -4970,7 +4993,7 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
           return;
         }
         list.innerHTML = '';
-        d.historico.forEach((h, i) => {
+        const _diarioItem = (h, i) => {
           const icones = { Leitura:'📖', Forja:'⚒️', Duolingo:'🦉', Gasto:'💸', Bonus:'🎁', Missao:'⚔️', Voucher:'📜', Estorno:'↩️' };
           const gastoAv = h.tipo === 'Gasto' && /Avatar/.test(h.det || '');
           const icone = gastoAv ? '🧙' : (icones[h.tipo] || '✦');
@@ -4979,9 +5002,17 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
           const div = document.createElement('div');
           div.className = 'diary-entry';
           div.style.animationDelay = (i * 0.05) + 's';
-          div.innerHTML = `<span>${icone} ${gastoAv ? 'Avatar (-' + h.qtd + ' 💎)' : h.tipo === 'Estorno' ? 'Devolução (+' + h.qtd + ' 💎)' : h.tipo + ' (+' + h.qtd + ' min)'}</span><span class="${statusClass}">${h.status}</span>`;
+          const hora = histHora(h.data);
+          div.innerHTML = `<span>${icone} ${gastoAv ? 'Avatar (-' + h.qtd + ' 💎)' : h.tipo === 'Estorno' ? 'Devolução (+' + h.qtd + ' 💎)' : h.tipo + ' (+' + h.qtd + ' min)'}${hora ? '<span class="entry-hora">' + hora + '</span>' : ''}</span><span class="${statusClass}">${h.status}</span>`;
           div.addEventListener('click', () => tocarDiario(div, gastoAv ? 'GastoAvatar' : h.tipo, h.qtd, h.status));
           list.appendChild(div);
+        };
+        histAgrupar(d.historico, h => h.data).forEach(g => {
+          const cab = document.createElement('div');
+          cab.className = 'diary-dia';
+          cab.innerHTML = `<span>${g.rotulo}</span><small>${g.itens.length} ${g.itens.length === 1 ? 'registro' : 'registros'}</small>`;
+          list.appendChild(cab);
+          g.itens.forEach(h => _diarioItem(h, list.querySelectorAll('.diary-entry').length));
         });
 
         // ── Streak config do Firebase ──
@@ -7751,6 +7782,49 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
       }
     }
 
+    /* ── HISTÓRICOS POR DIA: cabeçalho com a data, itens com a hora ── */
+    function histChaveDia(iso) {
+      if (!iso) return '';
+      const d = new Date(iso); if (isNaN(d)) return '';
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function histRotuloDia(chave) {
+      if (!chave) return 'Sem data';
+      const [a, m, dd] = chave.split('-').map(Number);
+      const dia = new Date(a, m - 1, dd), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const n = Math.round((hoje - dia) / 86400000);
+      if (n === 0) return 'Hoje';
+      if (n === 1) return 'Ontem';
+      const op = { weekday: 'long', day: '2-digit', month: '2-digit' };
+      if (a !== hoje.getFullYear()) op.year = 'numeric';
+      const t = dia.toLocaleDateString('pt-BR', op);
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    function histHora(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+    // Agrupa mantendo a ordem recebida (mais recente primeiro): [{ chave, rotulo, itens }]
+    function histAgrupar(itens, getIso) {
+      const grupos = [];
+      itens.forEach(it => {
+        const k = histChaveDia(getIso(it));
+        let g = grupos[grupos.length - 1];
+        if (!g || g.chave !== k) { g = { chave: k, rotulo: histRotuloDia(k), itens: [] }; grupos.push(g); }
+        g.itens.push(it);
+      });
+      return grupos;
+    }
+    // HTML pronto: um cabeçalho por dia (com a quantidade de itens) seguido dos itens
+    function histPorDiaHTML(itens, getIso, renderItem, cls) {
+      let i = 0;
+      return histAgrupar(itens, getIso).map(g =>
+        `<div class="${cls}"><span>${g.rotulo}</span><small>${g.itens.length} ${g.itens.length === 1 ? 'item' : 'itens'}</small></div>` +
+        g.itens.map(it => renderItem(it, i++)).join('')
+      ).join('');
+    }
+
     /* ══════════════════════════════════════════════════════
        INTERAÇÃO - Diário de Aventuras
     ══════════════════════════════════════════════════════ */
@@ -9541,10 +9615,10 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
           return;
         }
 
-        lista.innerHTML = exibir.map(v => {
-          const data = v.timestamp_solicitacao
-            ? new Date(v.timestamp_solicitacao).toLocaleDateString('pt-BR')
-            : 'sem data';
+        const itemVoucher = (v, comData) => {
+          const data = !v.timestamp_solicitacao ? 'sem data'
+            : comData ? new Date(v.timestamp_solicitacao).toLocaleDateString('pt-BR') + ' · ' + histHora(v.timestamp_solicitacao)
+            : histHora(v.timestamp_solicitacao);
           let cls = 'vs-pendente', txt = '⏳ Aguardando Mestre';
           if (v.status === 'Expirado') { cls = 'vs-expirado'; txt = '✕ Expirado'; }
           if (v.status === 'Recusado') { cls = 'vs-recusado'; txt = '✗ Recusado'; }
@@ -9563,7 +9637,12 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
             <span class="voucher-item-status ${cls}">${txt}</span>
             ${btnCancelar}
           </div>`;
-        }).join('');
+        };
+        // Pausados e pendentes continuam no topo; o histórico vem agrupado por dia
+        const topo = [...pausados, ...pendentes];
+        lista.innerHTML = topo.map(v => itemVoucher(v, true)).join('')
+          + (historico.length && topo.length ? '<div class="voucher-sep">Histórico</div>' : '')
+          + histPorDiaHTML(historico, v => v.timestamp_solicitacao, v => itemVoucher(v, false), 'voucher-dia');
 
       } catch(e) {
         console.error('carregarVouchers error:', e);
@@ -10310,9 +10389,9 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
       if (!histItems.length) {
         histList.innerHTML = '<div class="bau-empty">Nenhuma missão realizada ainda.</div>';
       } else {
-        histList.innerHTML = histItems.map(m => {
+        histList.innerHTML = histPorDiaHTML(histItems, m => m.timestamp, m => {
           const a = artefatos[m.artefatoKey] || { nome: 'Artefato', emoji: '⚔️', cristais: 0 };
-          const dt = new Date(m.timestamp).toLocaleDateString('pt-BR');
+          const dt = histHora(m.timestamp) || 'sem hora';
           let scls = 'msc-pendente', stxt = '⏳ Pendente';
           if (m.status === 'Aprovado') { scls = 'msc-aprovado'; stxt = '✅ Aprovado'; }
           if (m.status === 'Recusado') { scls = 'msc-recusado'; stxt = '✗ Recusado'; }
@@ -10324,7 +10403,7 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
             </div>
             <span class="bau-hist-status ${scls}">${stxt}</span>
           </div>`;
-        }).join('');
+        }, 'bau-hist-dia');
       }
     }
 

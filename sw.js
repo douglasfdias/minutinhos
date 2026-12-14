@@ -91,7 +91,7 @@ self.addEventListener('notificationclick', (event) => {
   })());
 });
 
-const CACHE_NAME = 'minutinhos-v53';
+const CACHE_NAME = 'minutinhos-v54';
 
 const ASSETS_TO_CACHE = [
   '/minutinhos/',
