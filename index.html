@@ -4075,22 +4075,22 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
         '📖 O selo do Mestre não veio desta vez. Amanhã tem outra chance!'
       ],
       notif_duo_ok: [
-        '🦉 O Mestre aprovou seu Duolingo! +{quantidade} ⚡ chegaram à sua conta!',
-        '🦉 Estudo de línguas aprovado! Você recebeu +{quantidade} ⚡, Guardião!',
-        '🦉 Selo do Mestre carimbado no seu Duolingo! +{quantidade} ⚡ de energia!'
+        '🦉 O Mestre aprovou seu Duolingo! +{energia} ⚡ chegaram à sua conta!',
+        '🦉 Estudo de línguas aprovado! Você recebeu +{energia} ⚡, Guardião!',
+        '🦉 Selo do Mestre carimbado no seu Duolingo! +{energia} ⚡ de energia!'
       ],
       notif_duo_menos: [
-        '🦉 O Mestre aprovou {quantidade} dos {pedido} minutos de Duolingo que você registrou! +{quantidade} ⚡!',
-        '🦉 Duolingo aprovado com ajuste: {quantidade} de {pedido} minutos. Você ganhou +{quantidade} ⚡!'
+        '🦉 O Mestre aprovou {quantidade} dos {pedido} minutos de Duolingo que você registrou! +{energia} ⚡!',
+        '🦉 Duolingo aprovado com ajuste: {quantidade} de {pedido} minutos. Você ganhou +{energia} ⚡!'
       ],
       notif_duo_mais: [
-        '🦉 O Mestre aprovou {quantidade} minutos de Duolingo, mais do que os {pedido} que você registrou! +{quantidade} ⚡!',
-        '🦉 Boa notícia: seu estudo valeu {quantidade} minutos, e não só {pedido}! +{quantidade} ⚡!'
+        '🦉 O Mestre aprovou {quantidade} minutos de Duolingo, mais do que os {pedido} que você registrou! +{energia} ⚡!',
+        '🦉 Boa notícia: seu estudo valeu {quantidade} minutos, e não só {pedido}! +{energia} ⚡!'
       ],
       notif_duo_mestre: [
-        '🦉 O Mestre anotou +{quantidade} minutos de Duolingo do dia {dataRef}! +{quantidade} ⚡ para você!',
-        '🦉 Um estudo do dia {dataRef} foi registrado pelo Mestre: +{quantidade} ⚡!',
-        '🦉 O Mestre viu seu estudo de línguas ({dataRef}) e creditou +{quantidade} ⚡!'
+        '🦉 O Mestre anotou +{quantidade} minutos de Duolingo do dia {dataRef}! +{energia} ⚡ para você!',
+        '🦉 Um estudo do dia {dataRef} foi registrado pelo Mestre: +{energia} ⚡!',
+        '🦉 O Mestre viu seu estudo de línguas ({dataRef}) e creditou +{energia} ⚡!'
       ],
       notif_duo_no: [
         '🦉 O Mestre não aprovou seu registro de {pedido} minutos de Duolingo. Converse com ele se tiver dúvidas!',
@@ -4275,7 +4275,7 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
     // Monta a fala de uma notificação do Mestre. Se faltar dado (notificação antiga), usa o texto salvo.
     function textoNotif(n) {
       const q = Number(n.quantidade) || 0, p = Number(n.pedido) || 0;
-      const d = { quantidade: q, pedido: p, item: n.item || '', dataRef: n.dataRef || '' };
+      const d = { quantidade: q, energia: n.energia != null ? Number(n.energia) || 0 : q, pedido: p, item: n.item || '', dataRef: n.dataRef || '' };
       const cai = (chave) => falar(chave, d);
       let t = '';
       switch (n.tipo) {
@@ -5003,6 +5003,7 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
         _cfgMetaLeitura = Number(cfg.meta_leitura_semanal) || 140;
         if (cfg.custo_forja)            streakConfig.custo_forja             = Number(cfg.custo_forja);
         if (cfg.ganho_forja)            streakConfig.ganho_forja             = Number(cfg.ganho_forja);
+        streakConfig.duolingo_min_por_cristal = Number(cfg.duolingo_min_por_cristal) || 2;
         // Update forge UI text and logic with latest config
         atualizarForjaConfig();
 
@@ -5385,7 +5386,8 @@ var m=/^https:\/\/i\.ibb\.co\/([^?#]+)/.exec(t.getAttribute('src')||'');if(m&&M[
           if (ehDuo) {
             oraMsg(falar('reg_ok_duo', { min }));
             vibrate([100, 50, 200]);
-            spawnFloat('+' + min + ' ⚡', '#66BB6A', cx, window.innerHeight / 3);
+            const eDuo = Math.floor(min * (streakConfig.custo_forja || 30) / ((streakConfig.ganho_forja || 10) * (streakConfig.duolingo_min_por_cristal || 2)) + 1e-9);
+            spawnFloat('+' + eDuo + ' ⚡', '#66BB6A', cx, window.innerHeight / 3);
             setTimeout(() => spawnColorSparks(cx, window.innerHeight / 3, 22,
               ['rgba(0,255,150,', 'rgba(255,215,0,', 'rgba(100,255,200,']), 200);
           } else {
